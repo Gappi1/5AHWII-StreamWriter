@@ -18,7 +18,7 @@ namespace StreamWriter.Web
                 "randomspecialcharacters" => new DailyChallengeWithRandomSpecialCharactersTextGenerator(
                     CreateInner(configuration),
                     ValidateRatio(configuration.SpecialCharacterRatio)),
-                "failing" => new FailingDailyChallengeTextGenerator(
+                "failing" => new FailingTextGenerator(
                     ValidateFailureRatio(configuration.FailureRatio),
                     CreateInner(configuration)),
                 _ => throw new InvalidOperationException(

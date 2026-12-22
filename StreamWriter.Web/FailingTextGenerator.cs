@@ -1,12 +1,12 @@
 namespace StreamWriter.Web
 {
-    public class FailingDailyChallengeTextGenerator : IDailyChallengeTextGenerator
+    public class FailingTextGenerator : IDailyChallengeTextGenerator
     {
         private readonly double _failureRatio;
         private readonly IDailyChallengeTextGenerator _inner;
 
         // failureRatio: Wahrscheinlichkeit für einen Fehler, z. B. 0.1 = 10 % der Aufrufe schlagen fehl
-        public FailingDailyChallengeTextGenerator(
+        public FailingTextGenerator(
             double failureRatio,
             IDailyChallengeTextGenerator inner)
         {
@@ -25,7 +25,7 @@ namespace StreamWriter.Web
         {
             if (Random.Shared.NextDouble() < _failureRatio)
             {
-                throw new InvalidOperationException("Generating the daily challenge text failed (simulated failure).");
+                return Task.FromException<string>(new InvalidOperationException("Text konnte nicht geladen werden!"));
             }
 
             return _inner.GetText();

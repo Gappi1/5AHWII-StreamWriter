@@ -6,18 +6,27 @@ namespace StreamWriter.Web.Controllers
     [ApiController]
     public class DailyChallengeController : ControllerBase
     {
-        private readonly IDailyChallengeTextGenerator _dailyChallengeTextGenerator;
+        private readonly DailyChallengeTextService _dailyChallengeTextService;
 
-        public DailyChallengeController(IDailyChallengeTextGenerator dailyChallengeTextGenerator)
+        public DailyChallengeController(DailyChallengeTextService dailyChallengeTextService)
         {
-            _dailyChallengeTextGenerator = dailyChallengeTextGenerator;
+            _dailyChallengeTextService = dailyChallengeTextService;
         }
 
         [HttpGet("text")]
-        public async Task<string> GetDailyChallengeText()
+        public async Task<ActionResult<string>> GetDailyChallengeText()
         {
-            string text = await _dailyChallengeTextGenerator.GetText();
-            return text;
+            var (text, error) = await _dailyChallengeTextService.TryGetText();
+            if (error is not null)
+            {
+                // Meldung der Exception an den Browser zurückgeben
+                return Problem(
+                    title: "Der Text konnte nicht erzeugt werden.",
+                    detail: error.Message,
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
+
+            return text!;
         }
     }
 }

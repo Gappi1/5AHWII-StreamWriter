@@ -34,6 +34,8 @@ builder.Services.AddSingleton<IDailyChallengeTextGenerator>(serviceProvider =>
     return DailyChallengeTextGeneratorFactory.Create(options.Generator);
 });
 
+builder.Services.AddSingleton<DailyChallengeTextService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

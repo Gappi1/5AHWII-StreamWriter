@@ -92,6 +92,11 @@
             }
         }
 
+        .error {
+            text-align: center;
+            color: #dc3545;
+        }
+
         .pending {
             opacity: 0.25;
         }
@@ -124,7 +129,27 @@
 
     <script>
         async function loadDailyChallengeText() {
-            const response = await fetch('/daily-challenge/text')
+            let response
+            try {
+                // nach 10 Sekunden abbrechen, damit die Seite nicht ewig "Lade Text ..." anzeigt
+                response = await fetch('/daily-challenge/text', { signal: AbortSignal.timeout(10000) })
+            }
+            catch (error) {
+                if (error.name === "TimeoutError") {
+                    throw new Error("Server antwortet nicht")
+                }
+                throw new Error("Server nicht erreichbar")
+            }
+            if (!response.ok) {
+                // Meldung der Exception aus der Antwort des Servers lesen
+                let message = `Server antwortete mit Status ${response.status}`
+                try {
+                    const problem = await response.json()
+                    message = problem.detail ?? problem.title ?? message
+                }
+                catch { }
+                throw new Error(message)
+            }
             return await response.text()
         }
 
@@ -245,10 +270,19 @@
         })
 
         async function initialize() {
-            const text = await loadDailyChallengeText()
-            typingState = getEmptyTypingState(text)
-            document.getElementById("loading").remove()
-            render()
+            try {
+                const text = await loadDailyChallengeText()
+                typingState = getEmptyTypingState(text)
+                document.getElementById("loading").remove()
+                render()
+            }
+            catch (error) {
+                console.error("Text konnte nicht geladen werden:", error)
+                // Meldung der Exception statt "Lade Text ..." anzeigen
+                const loadingElement = document.getElementById("loading")
+                loadingElement.className = "error"
+                loadingElement.textContent = error.message
+            }
         }
 
         initialize()
